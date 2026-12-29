@@ -31,6 +31,14 @@ En **Paquetes** se puede comprobar si FFmpeg está disponible y si hay un servid
 | Dividir o quitar escena | S / Supr |
 | Ajustar zoom | Flechas con el deslizador enfocado |
 
+## Seguir el flujo de los agentes
+
+**Crear montaje** abre el panel de ejecución. Las tres barras comparten una escala de tiempo y muestran el inicio, la duración y el estado de cada tarea. Los tiempos incluyen el arranque de las CLI y la espera de red. Pulsa **Ver instrucción** en una tarjeta para leer la petición enviada y la respuesta JSON utilizada en el montaje. Los registros no incluyen las credenciales, el texto de la terminal ni el razonamiento interno del modelo.
+
+Al finalizar, revisa el orden, el texto, los segundos y el color de cada escena. Pulsa **Ver editor** para reproducir el vídeo o **Exportar** para renderizarlo. Vuelve a **Ver flujo de agentes** para consultar el resultado de la conversión y guardar el informe en JSON.
+
+Se guarda la última ejecución con el proyecto y sus exportaciones posteriores. Guarda el archivo `.longinos` después de exportar para conservar el informe actualizado. El informe y el proyecto contienen el prompt y las respuestas. Revísalos antes de compartirlos. El enlace del catálogo solo comparte el vídeo. También puedes abrir un proyecto al lanzar la aplicación con `./bin/longinos ruta/proyecto.longinos`.
+
 ## Exportación
 
 | Salida | Contenido | Ajustes |
