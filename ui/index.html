@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="home.css">
     <link rel="stylesheet" href="themes.css">
+    <link rel="stylesheet" href="activity.css">
   </head>
   <body class="at-home">
     <header>
@@ -77,6 +78,7 @@
           placeholder="Describe tu vídeo…">Horizontes. Entre montañas. Tras la luz. El último sol.</textarea>
         <div id="agents"></div>
         <button id="plan" class="hot" data-i="sparkles">Crear montaje</button>
+        <button id="showActivity" data-i="network">Ver flujo de agentes</button>
         <p id="status" role="status">Reglas locales · Sin enviar archivos</p>
         <hr>
         <h3><i data-i="film"></i><b id="scene">Escena</b></h3>
@@ -170,10 +172,18 @@
       <p id="message" role="status"></p>
       <div id="mine"></div>
     </dialog>
-    <script src="icons.js"></script>
+    <dialog id="activity" aria-labelledby="traceHeading">
+<h2 id="traceHeading"><i data-i="network"></i>Flujo de agentes <small id="traceClock"></small><button title="Cerrar" data-i="x" data-close></button></h2>
+<p id="tracePrompt"></p><div id="traceState" role="status"></div>
+<div id="traceLanes"></div><div id="traceScenes"></div><div id="traceFiles"></div>
+<div class="actions"><button id="traceCancel">Cancelar montaje</button><button id="traceDownload" data-i="download">Guardar registro</button><button data-close id="traceReturn">Ver editor</button><button class="hot" id="traceExport">Exportar</button></div></dialog>
+<dialog id="traceDetail"><h2><span id="traceDetailTitle"></span><button data-i="x" data-close title="Cerrar"></button></h2><b>Instrucción enviada</b><pre id="traceDetails"></pre><b>Respuesta</b><pre id="traceReply"></pre></dialog>
+<script src="icons.js"></script>
+    <script src="flight.js"></script>
     <script src="studio.js"></script>
     <script src="export.js"></script>
     <script src="agents.js"></script>
+    <script src="activity.js"></script>
     <script src="controls.js"></script>
     <script src="preferences.js"></script>
     <script src="home.js"></script>
