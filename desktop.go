@@ -11,6 +11,7 @@ import (
 func main() {
 	mux := http.NewServeMux()
 	mux.Handle("/", editor())
+	mux.Handle("/wails/runtime.js", application.BundledAssetFileServer(files))
 	app := application.New(application.Options{Name: "Longinos", Assets: application.AssetOptions{Handler: mux}})
 	window := app.Window.NewWithOptions(application.WebviewWindowOptions{Title: "Longinos", Width: 1440, Height: 940, MinWidth: 960, MinHeight: 620, Frameless: true, URL: "/"})
 	mux.HandleFunc("POST /window/{action}", func(w http.ResponseWriter, r *http.Request) {
