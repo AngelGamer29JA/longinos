@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -233,6 +234,34 @@ func render(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	target := filepath.Join(dir, "film."+ext)
 	args := []string{"-loglevel", "error", "-protocol_whitelist", "pipe", "-i", "pipe:0"}
+	// MediaRecorder can stop before the last frame's intended end timestamp.
+	if ms := r.FormValue("durationMs"); ms != "" {
+		n, err := strconv.Atoi(ms)
+		if err != nil || n < 100 || n > 24*60*60*1000 {
+			http.Error(w, "Intervalo no válido", 400)
+			return
+		}
+		if ext != "wav" {
+			pad := "tpad=stop_mode=clone:stop_duration=2"
+			if ext == "gif" {
+				for i, v := range codec {
+					if v == "-vf" {
+						codec[i+1] = pad + "," + codec[i+1]
+					}
+				}
+			} else {
+				fps := r.FormValue("fps")
+				if fps == "" {
+					fps = "30"
+				}
+				codec = append(codec, "-vf", pad+",fps="+fps+":start_time=0")
+			}
+		}
+		if ext != "gif" && r.FormValue("audio") == "on" {
+			codec = append(codec, "-af", "asetpts=PTS-STARTPTS,apad=pad_len=96000")
+		}
+		codec = append(codec, "-t", fmt.Sprintf("%.3f", float64(n)/1000))
+	}
 	cmd := exec.CommandContext(ctx, ffmpegPath(), append(append(args, codec...), target)...)
 	cmd.Stdin = src
 	if cmd.Run() != nil {
