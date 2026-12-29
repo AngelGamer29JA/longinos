@@ -1,7 +1,7 @@
 const studioPrefs = (() => {
   const defaults = {
-    theme: "dark",
-    accent: "orange",
+    theme: "crimson",
+
     format: "mp4",
     ratio: "16:9",
     scenes: 4,
@@ -26,7 +26,7 @@ const studioPrefs = (() => {
     db;
   const apply = () => {
     document.body.dataset.theme = settings.theme;
-    document.body.dataset.accent = settings.accent;
+    document.body.dataset.accent = settings.theme;
     $("format").value = settings.format;
     $("format").dispatchEvent(new Event("change", { bubbles: true }));
   };
