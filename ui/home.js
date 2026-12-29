@@ -212,15 +212,21 @@
             option.setAttribute("aria-pressed", String(option === b));
         });
         b.setAttribute("aria-pressed", String(value === data[key]));
-        if (key === "accent") b.dataset.swatch = value;
+        if (key === "theme") {
+          b.dataset.swatch = value;
+          const sample = node("i", null, "theme-preview");
+          b.prepend(sample);
+          box.classList.add("theme-grid");
+        }
       }
     }
     const appearance = group("Apariencia");
-    options(appearance, "theme", "Tema", { dark: "Oscuro", light: "Claro" });
-    options(appearance, "accent", "Color de acento", {
-      orange: "Naranja",
-      mint: "Menta",
-      violet: "Violeta",
+    options(appearance, "theme", "Tema", {
+      crimson: "Carmesí",
+      blue: "Azul",
+      mono: "Blanco y negro",
+      light: "Claro",
+      dark: "Carbón",
     });
     const video = group("Proyectos nuevos");
     options(video, "ratio", "Relación de aspecto", {
