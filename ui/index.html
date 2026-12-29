@@ -128,8 +128,13 @@
     <dialog id="config" aria-labelledby="configTitle">
       <h2
         id="configTitle"><i data-i="network"></i>Configurar agentes<button data-close title="Cerrar" data-i="x"></button></h2>
-      <p>Los proveedores seleccionados reciben el prompt. Las claves solo permanecen en memoria. El modo local usa reglas sin IA.</p>
+      <p>Asigna un proveedor a cada tarea. Con una CLI puedes usar tu sesión iniciada sin escribir una clave API en Longinos.</p>
+      <div class="cli-head"><b>Herramientas locales</b><button id="scanCLI" data-i="undo-2">Detectar</button></div>
+      <div id="installedCLI"></div>
+      <p id="cliHint" role="status"></p><p class="cli-usage">Comprobar envía una solicitud breve al proveedor y puede consumir cuota.</p>
+      <div class="cli-head"><b>Agentes en paralelo</b><button id="copyAgent" data-i="copy">Usar Guion para todos</button></div>
       <div id="models"></div>
+      <p id="modelHelp">Cada agente recibe el prompt y el número de escenas. Las claves se conservan en memoria hasta cerrar la aplicación. Local usa reglas sin IA.</p>
       <div class="actions"><button class="hot" data-close>Listo</button></div>
     </dialog>
     <dialog id="output" aria-labelledby="outputTitle">
@@ -168,6 +173,7 @@
     <script src="icons.js"></script>
     <script src="studio.js"></script>
     <script src="export.js"></script>
+    <script src="agents.js"></script>
     <script src="controls.js"></script>
     <script src="preferences.js"></script>
     <script src="home.js"></script>
