@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Longinos Studio</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>
+      <strong><svg viewBox="0 0 30 30"><path fill="currentColor" d="M1 3h8v17h17v7H1zM13 2l14 7-14 8z"/></svg>Longinos</strong>
+      <div class="divider"></div>
+      <button id="projectMenu" aria-expanded="false"
+        aria-controls="projectActions">Archivo <i class="chevron"></i></button>
+      <div id="projectActions" class="popup" hidden>
+        <button id="newProject" data-i="plus">Nuevo proyecto</button>
+        <button id="open" data-i="folder-open">Abrir proyecto…</button>
+        <button id="importMenu" data-i="upload">Importar medios…</button>
+        <button id="saveMenu"
+          data-i="save">Guardar proyecto <kbd>Ctrl S</kbd></button>
+      </div>
+      <button id="save" data-i="save"
+        title="Guardar proyecto · Ctrl S"></button>
+      <input id="name" value="Horizontes" aria-label="Nombre del proyecto"
+        title="Renombrar proyecto" maxlength="100">
+      <div class="grow"></div>
+      <button id="share" data-i="share-2">Compartir</button>
+      <button id="export" class="hot" data-i="download">Exportar</button>
+      <div id="windowButtons" class="row" hidden>
+        <button data-window="minimize" title="Minimizar ventana"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button>
+        <button data-window="maximize" title="Maximizar o restaurar"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg></button>
+        <button data-window="close" title="Cerrar ventana"><svg viewBox="0 0 16 16"><path d="m3 3 10 10M3 13 13 3"/></svg></button>
+      </div>
+    </header>
+    <main>
+      <aside class="library">
+        <h3><i data-i="images"></i> Medios <small id="count"></small>
+    <button id="listView" title="Vista de lista" aria-pressed="false">
+      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h1m5 0h12M3 12h1m5 0h12M3 19h1m5 0h12"/></svg>
+    </button>
+  </h3>
+        <button class="drop" id="add" data-i="upload">Importar archivos</button>
+        <section id="media" aria-label="Biblioteca de medios"></section>
+        <p>Arrastra archivos aquí o pulsa una miniatura para añadirla al montaje.</p>
+        <div class="grow"></div>
+        <button id="flow" data-i="external-link"
+          title="Copiar el prompt y abrir Google Flow">Google Flow</button>
+      </aside>
+      <article>
+        <nav
+          aria-label="Monitor"><i data-i="clapperboard"></i><b>Monitor</b><div class="grow"></div>
+    <small>HD · 30 fps</small><select aria-label="Relación de aspecto" id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select>
+  </nav>
+        <div id="screen">
+          <canvas id="stage" width="1280" height="720"
+            aria-label="Vista previa del vídeo"></canvas>
+        </div>
+        <nav class="transport" aria-label="Reproducción">
+          <output id="clock"></output>
+          <div class="row">
+            <button id="back" data-i="skip-back"
+              title="Escena anterior"></button>
+            <button id="play" data-i="play"
+              title="Reproducir o pausar · Espacio"></button>
+            <button id="next" data-i="skip-forward"
+              title="Escena siguiente"></button>
+          </div>
+          <button id="full" title="Pantalla completa"
+            data-i="maximize"></button>
+        </nav>
+      </article>
+      <aside class="inspector">
+        <h3><i data-i="network"></i>Equipo de IA<button id="settings" data-i="settings-2" title="Configurar agentes"></button></h3>
+        <textarea id="brief" aria-label="Prompt del montaje"
+          placeholder="Describe tu vídeo…">Horizontes. Entre montañas. Tras la luz. El último sol.</textarea>
+        <div id="agents"></div>
+        <button id="plan" class="hot" data-i="sparkles">Crear montaje</button>
+        <p id="status" role="status">Reglas locales · Sin enviar archivos</p>
+        <hr>
+        <h3><i data-i="film"></i><b id="scene">Escena</b></h3>
+        <label>Título<input id="caption" placeholder="Sin título" maxlength="60"></label>
+        <div class="row">
+          <label>Duración (s)<input id="seconds" type="number" min="1" max="60"></label>
+          <label>Color<select id="look"><option value="natural">Original</option><option value="warm">Cálido</option><option value="cool">Frío</option><option value="mono">B/N</option></select></label>
+        </div>
+        <label
+          id="trim">Inicio del vídeo (s)<input type="number" id="offset" min="0" step="0.1"></label>
+      </aside>
+    </main>
+    <footer>
+      <nav aria-label="Edición del montaje">
+    <b>Línea de tiempo</b><small id="total"></small>
+    <div class="divider"></div>
+    <button data-i="undo-2" title="Deshacer · Ctrl Z" id="undo"></button>
+    <button data-i="undo-2" title="Rehacer · Ctrl Mayús Z" id="redo"></button>
+    <div class="divider"></div>
+    <button id="split" data-i="scissors" title="Dividir en el cabezal · S"></button>
+    <button id="duplicate" data-i="copy" title="Duplicar escena"></button>
+    <button id="remove" title="Eliminar escena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18m-16 1 1 14h12l1-14M9 6V3h6v3m-5 4v7m4-7v7"/></svg></button>
+    <div class="divider"></div>
+    <button id="left" data-i="arrow-left" title="Mover atrás"></button>
+    <button id="right" data-i="arrow-right" title="Mover adelante"></button>
+    <div class="grow"></div>
+    <div class="row zoom">
+      <button id="shrink" title="Alejar"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/></svg></button>
+      <div id="zoom" tabindex="0" role="slider" aria-label="Zoom de línea de tiempo" aria-valuemin="100" aria-valuemax="500" aria-valuenow="100"><div class="rail"><i></i></div></div>
+      <button id="expand" title="Acercar" data-i="plus"></button>
+    </div>
+  </nav>
+      <div class="timeline">
+        <div class="tracks"
+          aria-hidden="true"><i data-i="film"></i><i data-i="type"></i></div>
+        <div id="scroll">
+          <div id="track">
+            <div id="ruler" role="slider" tabindex="0"
+              aria-label="Posición de reproducción" aria-valuemin="0"
+              aria-valuemax="100" aria-valuenow="0"></div>
+            <div id="clips"></div>
+            <div id="head"></div>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <input hidden id="files" type="file" multiple accept="video/*,image/*">
+    <input hidden id="project" type="file" accept=".longinos">
+    <dialog id="config" aria-labelledby="configTitle">
+      <h2
+        id="configTitle"><i data-i="network"></i>Configurar agentes<button data-close title="Cerrar" data-i="x"></button></h2>
+      <p>Los proveedores seleccionados reciben el prompt. Las claves solo permanecen en memoria. El modo local usa reglas sin IA.</p>
+      <div id="models"></div>
+      <div class="actions"><button class="hot" data-close>Listo</button></div>
+    </dialog>
+    <dialog id="output" aria-labelledby="outputTitle">
+      <h2
+        id="outputTitle"><i data-i="download"></i>Exportar vídeo<button data-close title="Cerrar" data-i="x"></button></h2>
+      <p>La captura se realiza en tiempo real. Mantén la ventana visible.</p>
+      <label>Formato<select id="format"><option value="mp4">MP4 · H.264</option><option value="webm">WebM · VP9</option><option value="mov">MOV · H.264</option></select></label>
+      <p id="progress" role="status"></p>
+      <div
+        class="actions"><button id="cancel">Cerrar</button><button class="hot" id="render">Renderizar</button><button id="result" class="hot" data-i="save" hidden>Guardar vídeo</button></div>
+    </dialog>
+    <dialog id="publish" aria-labelledby="publishTitle">
+      <h2
+        id="publishTitle"><i data-i="share-2"></i>Compartir vídeo<button data-close title="Cerrar" data-i="x"></button></h2>
+      <p>Se publicará la última exportación de hasta 16 MiB. Comprueba el servidor antes de introducir la clave.</p>
+      <label>Servidor<input id="server" value="http://127.0.0.1:8000"></label>
+      <label for="secret">Clave de publicación</label>
+      <div
+        class="row key"><input id="secret" type="password" autocomplete="off"><button id="loadKey" data-i="folder-open" title="Cargar archivo .key">Cargar</button></div>
+      <label>Visibilidad<select id="visibility"><option value="private">Privado · Solo propietario</option><option value="link">Cualquiera con el enlace</option><option value="public">Público en catálogo</option></select></label>
+      <div
+        class="actions"><button data-close>Cerrar</button><button id="send" class="hot">Publicar</button></div>
+      <p id="message" role="status"></p>
+      <div id="mine"></div>
+    </dialog>
+    <script src="icons.js"></script>
+    <script src="studio.js"></script>
+    <script src="controls.js"></script>
+  </body>
+</html>
