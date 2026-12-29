@@ -14,7 +14,11 @@ import (
 func postPlan(prompt string, providers ...string) *httptest.ResponseRecorder {
 	agents := []model{}
 	for _, name := range providers {
-		agents = append(agents, model{name, "mock", "test"})
+		key := "test"
+		if _, ok := clients[name]; ok {
+			key = ""
+		}
+		agents = append(agents, model{name, "mock", key})
 	}
 	data, _ := json.Marshal(map[string]any{"count": 2, "prompt": prompt, "agents": agents})
 	r := httptest.NewRequest("POST", "/agents", strings.NewReader(string(data)))
