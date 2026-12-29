@@ -428,3 +428,15 @@
   });
   window.showHome();
 })();
+if (
+  location.hostname !== "127.0.0.1" &&
+  new URLSearchParams(location.search).get("open") === "project"
+) {
+  api("startup-project", "")
+    .then((r) => r.blob())
+    .then((file) => openProject(file))
+    .then(() => {
+      if (runLog) showTrace();
+    })
+    .catch(() => notice("No se pudo abrir el proyecto."));
+}
