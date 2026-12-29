@@ -328,25 +328,26 @@ $("ruler").onclick = (e) =>
   );
 $("back").onclick = () => seek(at(Math.max(0, selected - 1)));
 $("next").onclick = () => seek(at(Math.min(clips.length - 1, selected + 1)));
-function play() {
+function play(end = total(), report) {
   if (playing) return pause();
   if (time >= total() - 0.01) seek(0);
   playing = true;
   start = performance.now() - time * 1000;
   $("play").innerHTML = icon("pause");
   function frame() {
-    time = Math.min(total(), (performance.now() - start) / 1000);
-    if (time >= at(selected + 1) && selected + 1 < clips.length) {
+    time = Math.min(end, (performance.now() - start) / 1000);
+    while (
+      time < end &&
+      time >= at(selected + 1) &&
+      selected + 1 < clips.length
+    ) {
       assets[clips[selected].id].el.pause?.();
       selected++;
       inspect();
     }
     draw();
-    if (recording) {
-      $("progress").textContent =
-        "Capturando · " + Math.floor((time / total()) * 100) + "%";
-    }
-    if (time < total()) tick = requestAnimationFrame(frame);
+    if (report) report(time);
+    if (time < end) tick = requestAnimationFrame(frame);
     else {
       pause();
       if (recording) rec.stop();
@@ -354,7 +355,7 @@ function play() {
   }
   frame();
 }
-$("play").onclick = play;
+$("play").onclick = () => play();
 async function load(file) {
   const video = file.type.startsWith("video/"),
     el = video ? document.createElement("video") : new Image();
@@ -443,10 +444,11 @@ roles.forEach((name, i) => {
   select.onchange();
 });
 $("settings").onclick = () => $("config").showModal();
-async function api(path, body) {
+async function api(path, body, signal) {
   const res = await fetch("/" + path, {
     method: "POST",
     body,
+    signal,
     headers: { "X-Longinos": "1" },
   });
   if (!res.ok) throw Error(await res.text());
@@ -498,7 +500,13 @@ $("flow").onclick = async () => {
 update();
 async function download(blob, name) {
   if (location.hostname !== "127.0.0.1") {
-    const r = await api("save?ext=" + name.split(".").pop(), blob);
+    const r = await api(
+      "save?ext=" +
+        name.split(".").pop() +
+        "&name=" +
+        encodeURIComponent(name.replace(/\.[^.]+$/, "")),
+      blob,
+    );
     notice("Guardado en " + (await r.text()));
     return;
   }
@@ -527,7 +535,10 @@ $("save").onclick = async () => {
     data.files.push({ name: file.name, url });
   }
   try {
-    await download(new Blob([JSON.stringify(data)]), "proyecto.longinos");
+    await download(
+      new Blob([JSON.stringify(data)]),
+      (data.name.replace(/[^a-zA-Z0-9 _-]/g, "_") || "Proyecto") + ".longinos",
+    );
     cleanState = signature();
     await studioPrefs.remember(data.id, data);
   } catch (e) {
@@ -586,72 +597,6 @@ async function openProject(f, existingID) {
     notice("Proyecto inválido o formato incompatible");
   }
 }
-let audioCtx, mix;
-$("export").onclick = () => {
-  $("output").showModal();
-};
-$("cancel").onclick = () => $("output").close();
-$("output").onclose = () => {
-  if (recording) {
-    recording = false;
-    pause();
-    if (rec.state === "recording") rec.stop();
-  }
-};
-$("render").onclick = async () => {
-  const fmt = $("format").value;
-  $("render").disabled = true;
-  $("result").hidden = true;
-  try {
-    seek(0);
-    const stream = stage.captureStream(30);
-    if (assets.some((a) => a.el instanceof HTMLVideoElement)) {
-      audioCtx ??= new AudioContext();
-      await audioCtx.resume();
-      mix ??= audioCtx.createMediaStreamDestination();
-      for (let a of assets) {
-        if (a.el instanceof HTMLVideoElement && !a.source) {
-          a.source = audioCtx.createMediaElementSource(a.el);
-          a.source.connect(audioCtx.destination);
-          a.source.connect(mix);
-        }
-      }
-      stream.addTrack(mix.stream.getAudioTracks()[0]);
-    }
-    const chunks = [];
-    rec = new MediaRecorder(stream, { videoBitsPerSecond: 4500000 });
-    rec.ondataavailable = (e) => chunks.push(e.data);
-    recording = true;
-    await new Promise((ok, fail) => {
-      rec.onstop = ok;
-      rec.onerror = fail;
-      rec.start(500);
-      play();
-    });
-    stream.getVideoTracks().forEach((t) => t.stop());
-    if (!recording) return;
-    recording = false;
-    $("progress").textContent = "Convirtiendo con FFmpeg…";
-    const form = new FormData();
-    form.append("format", fmt);
-    form.append("film", new Blob(chunks), "film");
-    let response = await api("render", form);
-    film = new Blob([await response.blob()], {
-      type: "video/" + (fmt === "mov" ? "quicktime" : fmt),
-    });
-    $("progress").textContent =
-      "Listo · " + (film.size / 1048576).toFixed(2) + " MiB";
-    $("result").hidden = false;
-    $("result").onclick = () =>
-      download(film, "Longinos." + fmt).catch((e) => notice(e.message));
-  } catch (e) {
-    recording = false;
-    pause();
-    $("progress").textContent = e.message;
-  } finally {
-    $("render").disabled = false;
-  }
-};
 $("share").onclick = () => {
   $("publish").showModal();
   if ($("secret").value) refresh();
