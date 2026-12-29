@@ -937,3 +937,86 @@ header input {
   overflow-wrap: anywhere;
   margin-bottom: 6px;
 }
+#config {
+  width: 700px;
+  max-height: 94vh;
+  overflow: auto;
+}
+#config .cli-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#config .cli-head button,
+.cli-card button {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+#installedCLI {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.cli-card {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+.cli-card button {
+  margin-top: 4px;
+}
+.cli-card small.found {
+  color: var(--inkAccent);
+}
+#config #models .row {
+  display: grid;
+  grid-template-columns: 65px minmax(160px, 1.4fr) minmax(120px, 1fr) minmax(
+      110px,
+      1fr
+    );
+  gap: 8px;
+  margin: 10px 0;
+}
+#config #models .choice,
+#config #models input {
+  width: 100%;
+  min-width: 0;
+}
+#config #models .row:has(select option[value="Local"]:checked) small {
+  grid-column: 3/-1;
+}
+#models .agent-hint {
+  overflow-wrap: anywhere;
+}
+#models .missing {
+  color: var(--inkAccent);
+}
+#config #cliHint,
+#config #modelHelp {
+  font-size: 12px;
+  margin-top: 10px;
+}
+#config .cli-usage {
+  font-size:12px;margin-top:8px;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 14px;
+}
+#config .actions {
+  margin-top: 12px;
+}
+#agents button span {
+  white-space: nowrap;
+}
+@media (max-width: 680px) {
+  #config #models .row {
+    grid-template-columns: 1fr 1fr;
+  }
+  #installedCLI {
+    grid-template-columns: 1fr;
+  }
+}
