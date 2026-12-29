@@ -394,8 +394,15 @@ document.ondrop = (e) => {
     !document.querySelector("dialog[open]") &&
     !recording &&
     e.dataTransfer.files.length
-  )
-    imports(e.dataTransfer.files);
+  ) {
+    const file = e.dataTransfer.files[0];
+    if (file.name.toLowerCase().endsWith(".longinos")) openProject(file);
+    else if (document.body.classList.contains("at-home"))
+      notice(
+        "Abre un archivo .longinos o crea un proyecto para importar medios.",
+      );
+    else imports(e.dataTransfer.files);
+  }
 };
 const roles = ["Guion", "Montaje", "Color"];
 roles.forEach((name, i) => {
@@ -503,10 +510,11 @@ async function download(blob, name) {
 }
 $("save").onclick = async () => {
   const data = {
+    id: projectID,
     name: $("name").value,
     brief: $("brief").value,
     ratio: $("ratio").value,
-    clips,
+    clips: structuredClone(clips),
     files: [],
   };
   for (const { file } of assets.slice(4)) {
@@ -518,15 +526,29 @@ $("save").onclick = async () => {
     });
     data.files.push({ name: file.name, url });
   }
-  await download(new Blob([JSON.stringify(data)]), "proyecto.longinos");
+  try {
+    await download(new Blob([JSON.stringify(data)]), "proyecto.longinos");
+    cleanState = signature();
+    await studioPrefs.remember(data.id, data);
+  } catch (e) {
+    notice(e.message);
+  }
 };
 $("open").onclick = () => browse("project", ([file]) => openProject(file));
-async function openProject(f) {
-  if (!f) return;
+async function openProject(f, existingID) {
+  if (!f || !(await allowReplace())) return;
   const n = assets.length;
   try {
     const data = JSON.parse(await f.text());
-    if (!data.clips?.length || !Array.isArray(data.files)) throw Error();
+    if (
+      !Array.isArray(data.clips) ||
+      !data.clips.length ||
+      !Array.isArray(data.files) ||
+      !["16:9", "9:16", "1:1"].includes(data.ratio) ||
+      typeof data.name !== "string" ||
+      typeof data.brief !== "string"
+    )
+      throw Error();
     for (const c of data.clips) {
       if (
         !Number.isInteger(c.id) ||
@@ -548,12 +570,17 @@ async function openProject(f) {
     pause();
     assets.splice(4, n - 4).forEach((a) => URL.revokeObjectURL(a.el.src));
     clearEdits();
+    projectID =
+      existingID || (/^[a-f0-9-]{36}$/.test(data.id) ? data.id : makeID());
     clips = data.clips;
     $("name").value = data.name;
     $("brief").value = data.brief;
     $("ratio").value = data.ratio;
     update(0);
     $("ratio").dispatchEvent(new Event("change", { bubbles: true }));
+    cleanState = signature();
+    window.hideHome();
+    await studioPrefs.remember(projectID, data);
   } catch {
     assets.splice(n);
     notice("Proyecto inválido o formato incompatible");
@@ -757,6 +784,12 @@ document.body.append(setup);
 $("cancelNew").onclick = () => setup.close();
 $("newProject").onclick = () => {
   pause();
+  $("initialCount").value = studioPrefs.get().scenes;
+  $("projectTitle").value = "Sin título";
+  setup.querySelector("p").textContent =
+    cleanState !== signature()
+      ? "Se perderán los cambios sin guardar."
+      : "Elige el número de escenas para tu primer montaje.";
   setup.showModal();
   $("projectTitle").select();
 };
@@ -771,10 +804,13 @@ setup.querySelector("form").onsubmit = (e) => {
   );
   $("name").value = $("projectTitle").value.trim() || "Sin título";
   $("brief").value = "";
-  $("ratio").value = "16:9";
+  projectID = makeID();
+  $("ratio").value = studioPrefs.get().ratio;
   $("status").textContent = "Añade medios o describe tu vídeo";
   update(0);
   $("ratio").dispatchEvent(new Event("change", { bubbles: true }));
+  cleanState = signature();
+  window.hideHome();
   $("brief").focus();
 };
 $("loadKey").onclick = () =>
@@ -792,6 +828,13 @@ document.addEventListener("keydown", (e) => {
   );
   const cmd = e.ctrlKey || e.metaKey,
     key = e.key.toLowerCase();
+  if (document.body.classList.contains("at-home")) {
+    if (cmd && ["o", "n"].includes(key)) {
+      e.preventDefault();
+      $(key === "o" ? "open" : "newProject").click();
+    }
+    return;
+  }
   if (editing && !(cmd && ["s", "o"].includes(key))) return;
   const action = cmd
     ? { s: "save", o: "open", z: e.shiftKey ? "redo" : "undo", y: "redo" }[key]
@@ -1024,3 +1067,56 @@ async function browse(kind, accept) {
     status.textContent = "Arrastra el archivo al área de importación.";
   }
 }
+
+function makeID() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+function signature() {
+  return JSON.stringify([
+    $("name").value,
+    $("brief").value,
+    $("ratio").value,
+    clips,
+    assets.length,
+  ]);
+}
+let projectID = makeID(),
+  cleanState = signature();
+function allowReplace() {
+  if (cleanState === signature()) return Promise.resolve(true);
+  pause();
+  return new Promise((resolve) => {
+    const dialog = document.createElement("dialog");
+    dialog.innerHTML =
+      '<h2>¿Descartar los cambios?</h2><p>El proyecto actual tiene cambios sin guardar. Puedes volver al editor y guardarlos antes de continuar.</p><div class="actions"><button>Cancelar</button><button class="hot">Descartar cambios</button></div>';
+    const [cancel, discard] = dialog.querySelectorAll("button");
+    cancel.onclick = () => dialog.close();
+    discard.onclick = () => dialog.close("discard");
+    dialog.onclose = () => {
+      resolve(dialog.returnValue === "discard");
+      dialog.remove();
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+window.addEventListener("longinos-demo", async () => {
+  if (!(await allowReplace())) return;
+  pause();
+  clearEdits();
+  assets.splice(4).forEach((a) => URL.revokeObjectURL(a.el.src));
+  clips = ["Horizontes", "Entre montañas", "Tras la luz", "El último sol"].map(
+    (title, i) => clip(i, title),
+  );
+  projectID = makeID();
+  $("name").value = "Horizontes";
+  $("brief").value = clips.map((c) => c.Title).join(". ") + ".";
+  $("ratio").value = "16:9";
+  update(0);
+  $("ratio").dispatchEvent(new Event("change", { bubbles: true }));
+  cleanState = signature();
+  window.hideHome();
+});
