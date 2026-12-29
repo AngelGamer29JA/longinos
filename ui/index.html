@@ -135,11 +135,21 @@
     <dialog id="output" aria-labelledby="outputTitle">
       <h2
         id="outputTitle"><i data-i="download"></i>Exportar vídeo<button data-close title="Cerrar" data-i="x"></button></h2>
-      <p>La captura se realiza en tiempo real. Mantén la ventana visible.</p>
-      <label>Formato<select id="format"><option value="mp4">MP4 · H.264</option><option value="webm">WebM · VP9</option><option value="mov">MOV · H.264</option></select></label>
+      <div class="export-info"><img id="exportThumb" alt=""><div><b id="exportSummary"></b><p id="estimate"></p></div></div>
+      <div id="exportSetup">
+      <label>Nombre del archivo<input id="outputName" maxlength="72" autocomplete="off"></label>
+      <div class="row"><label>Formato<select id="format"><option value="mp4">MP4 · H.264</option><option value="webm">WebM · VP9</option><option value="mov">MOV · H.264</option><option value="gif">GIF animado</option><option value="png">PNG · Fotograma</option><option value="wav">WAV · Audio</option></select></label>
+      <label id="spanLabel">Contenido<select id="spanMode"><option value="all">Todo el montaje</option><option value="clip">Escena actual</option><option value="range">Intervalo</option></select></label></div>
+      <div id="rangeRow" class="row" hidden><label>Desde (s)<input type="number" id="fromSec" min="0" step="0.1" value="0"></label><label>Hasta (s)<input type="number" id="toSec" min="0.1" step="0.1" value="1"></label></div>
+      <div class="row"><label id="resLabel">Resolución<select id="resolution"><option value="360">360p · Borrador</option><option value="720" selected>720p · HD</option><option value="1080">1080p · Full HD</option><option value="2160">2160p · 4K</option></select></label>
+      <label id="fpsLabel">Fotogramas por segundo<select id="fps"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select></label></div>
+      <div class="row"><label id="qualityLabel">Calidad<select id="quality"><option value="small">Archivo ligero</option><option value="balanced" selected>Equilibrada</option><option value="high">Alta calidad</option></select></label>
+      <label id="audioLabel">Audio<select id="audioMode"><option value="on">Mantener sonido</option><option value="off">Silenciar</option></select></label></div>
+      </div>
+      <p id="exportHelp"></p>
+      <div id="bar" hidden><div></div></div>
       <p id="progress" role="status"></p>
-      <div
-        class="actions"><button id="cancel">Cerrar</button><button class="hot" id="render">Renderizar</button><button id="result" class="hot" data-i="save" hidden>Guardar vídeo</button></div>
+      <div class="actions"><button id="cancel">Cerrar</button><button class="hot" id="render">Renderizar</button><button id="result" class="hot" data-i="save" hidden>Guardar archivo</button></div>
     </dialog>
     <dialog id="publish" aria-labelledby="publishTitle">
       <h2
@@ -157,6 +167,7 @@
     </dialog>
     <script src="icons.js"></script>
     <script src="studio.js"></script>
+    <script src="export.js"></script>
     <script src="controls.js"></script>
     <script src="preferences.js"></script>
     <script src="home.js"></script>
