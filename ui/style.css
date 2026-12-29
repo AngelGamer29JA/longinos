@@ -8,7 +8,7 @@
 }
 body {
   --edge: #303139;
-  --accent: #ffa675;
+  --accent: #e3224b;
   --muted: #adafbd;
   --surface: #18191e;
   --strip: clamp(52px, 7.45vh, 84px);
@@ -137,7 +137,7 @@ button.hot,
 }
 button.hot:hover,
 #play:hover {
-  background: #ffc39c;
+  background: var(--accent);
 }
 #name {
   width: min(20vw, 260px);
@@ -378,7 +378,7 @@ label .choice {
   color: #66d7cd;
 }
 #agents button:last-child svg {
-  color: #ff996b;
+  color: var(--inkAccent, var(--accent));
 }
 #status {
   text-align: center;
@@ -820,7 +820,7 @@ button.choice[aria-expanded="true"] .chevron {
   box-shadow: 0 0 0 2px #1a1b21;
 }
 #zoom:is(:hover, :focus-visible) i {
-  box-shadow: 0 0 0 4px #ffa67536;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 [role="alert"] {
   color: #ffae95;
@@ -882,4 +882,58 @@ header input {
 #windowButtons [data-window="close"]:hover {
   background: #bd4141;
   color: white;
+}
+#output {
+  width: 560px;
+  max-height: 94vh;
+  overflow: auto;
+}
+.export-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 17px 0;
+}
+#exportThumb {
+  width: 105px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+#output .export-info p {
+  margin: 2px 0;
+}
+#exportSetup[inert] {
+  opacity: 0.55;
+}
+#exportSetup .row > label {
+  flex: 1;
+  min-width: 0;
+}
+#bar {
+  height: 5px;
+  border-radius: 4px;
+  background: var(--edge);
+  overflow: hidden;
+}
+#bar > div {
+  background: var(--accent);
+  height: 100%;
+  transition: width 0.2s;
+}
+#bar.converting > div {
+  width: 35% !important;
+  animation: convert 1.4s infinite alternate;
+}
+@keyframes convert {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(310%);
+  }
+}
+#progress {
+  overflow-wrap: anywhere;
+  margin-bottom: 6px;
 }
