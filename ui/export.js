@@ -253,6 +253,7 @@ $("render").onclick = async () => {
   const { signal } = (activeExport = new AbortController());
   $("result").hidden = true;
   $("bar").firstElementChild.style.width = "0";
+  const logged = noteExport(plan, filename);
   exportBusy(true);
   try {
     stage.width = width;
@@ -287,6 +288,7 @@ $("render").onclick = async () => {
     signal.throwIfAborted();
     if (!blob?.size)
       throw Error("No se generó el archivo. Prueba otra resolución.");
+    logged("Exportado", blob.size);
     film = plan.video ? blob : undefined;
     $("progress").textContent =
       filename +
@@ -300,6 +302,7 @@ $("render").onclick = async () => {
     $("result").onclick = () =>
       download(blob, filename).catch((e) => notice(e.message));
   } catch (e) {
+    logged(signal.aborted ? "Cancelado" : "Error", 0);
     $("progress").textContent = signal.aborted
       ? "Exportación cancelada."
       : e.message;
