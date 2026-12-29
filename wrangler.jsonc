@@ -1,0 +1,8 @@
+{
+ "name":"longinos-catalog",
+ "main":"deploy/worker.js",
+ "compatibility_date":"2026-06-01",
+ "workers_dev":true,
+ "durable_objects":{"bindings":[{"name":"LIBRARY","class_name":"Library"}]},
+ "migrations":[{"tag":"v1","new_sqlite_classes":["Library"]}]
+}
