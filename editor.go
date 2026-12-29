@@ -1,0 +1,276 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+//go:embed ui
+var files embed.FS
+
+func editor() http.Handler {
+	root, _ := fs.Sub(files, "ui")
+	mux := http.NewServeMux()
+	mux.Handle("/", http.FileServerFS(root))
+	mux.HandleFunc("POST /agents", plan)
+	mux.HandleFunc("POST /render", render)
+	mux.HandleFunc("POST /save", save)
+	mux.HandleFunc("POST /flow", openFlow)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Frame-Options", "DENY")
+		if r.Method != "GET" && r.Header.Get("X-Longinos") != "1" {
+			http.Error(w, "Petición inválida", 403)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
+
+type model struct{ Provider, Model, Key string }
+
+var endpoints = map[string]string{
+	"Codex":      "https://api.openai.com/v1/responses",
+	"OpenAI":     "https://api.openai.com/v1/chat/completions",
+	"Claude":     "https://api.anthropic.com/v1/messages",
+	"Gemini":     "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+	"OpenRouter": "https://openrouter.ai/api/v1/chat/completions",
+	"Groq":       "https://api.groq.com/openai/v1/chat/completions",
+	"Ollama":     "http://127.0.0.1:11434/v1/chat/completions",
+}
+
+func ask(ctx context.Context, m model, task string) (string, error) {
+	u, ok := endpoints[m.Provider]
+	if !ok || m.Model == "" || m.Key == "" && m.Provider != "Ollama" {
+		return "", errors.New("revisa el modelo y la clave")
+	}
+	body := map[string]any{"model": m.Model, "messages": []any{map[string]string{"role": "user", "content": task}}}
+	if m.Provider == "Claude" {
+		body["max_tokens"] = 2048
+	} else if m.Provider == "Codex" {
+		body = map[string]any{"input": task, "model": m.Model, "store": false}
+	}
+	b, _ := json.Marshal(body)
+	req, _ := http.NewRequestWithContext(ctx, "POST", u, bytes.NewReader(b))
+	req.Header.Set("Content-Type", "application/json")
+	if m.Provider == "Claude" {
+		req.Header.Set("x-api-key", m.Key)
+		req.Header.Set("anthropic-version", "2023-06-01")
+	} else if m.Key != "" {
+		req.Header.Set("Authorization", "Bearer "+m.Key)
+	}
+	client := http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	res, e := client.Do(req)
+	if e != nil {
+		return "", errors.New("sin conexión")
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		return "", errors.New(res.Status)
+	}
+	var out struct {
+		Output  []struct{ Content []struct{ Text string } }
+		Choices []struct{ Message struct{ Content string } }
+		Content []struct{ Text string }
+	}
+	json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&out)
+	for _, item := range out.Output {
+		for _, part := range item.Content {
+			if part.Text != "" {
+				return part.Text, nil
+			}
+		}
+	}
+	if len(out.Choices) > 0 {
+		return out.Choices[0].Message.Content, nil
+	}
+	if len(out.Content) > 0 {
+		return out.Content[0].Text, nil
+	}
+	return "", errors.New("respuesta vacía")
+}
+
+type scene struct {
+	Title   string
+	Seconds int
+	Look    string
+}
+
+func plan(w http.ResponseWriter, r *http.Request) {
+	var p struct {
+		Prompt string
+		Count  int
+		Agents [3]model
+	}
+	if json.NewDecoder(io.LimitReader(r.Body, 65536)).Decode(&p) != nil || p.Count < 1 || p.Count > 24 || strings.TrimSpace(p.Prompt) == "" {
+		http.Error(w, "Revisa el prompt y usa de 1 a 24 escenas", 400)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 120*time.Second)
+	defer cancel()
+	scenes := make([]scene, p.Count)
+	tasks := []string{"títulos breves de hasta 34 caracteres en español", "duraciones en segundos enteros entre 1 y 15", "estilos visuales entre natural, warm, cool y mono"}
+	type result struct {
+		i      int
+		values []any
+		err    error
+	}
+	ch := make(chan result, 3)
+	for i, m := range p.Agents {
+		go func() {
+			a := result{i: i, values: make([]any, p.Count)}
+			if m.Provider == "Local" {
+				parts := strings.FieldsFunc(p.Prompt, func(c rune) bool { return strings.ContainsRune(".!?,\n", c) })
+				if len(parts) == 0 {
+					parts = []string{p.Prompt}
+				}
+				for j := range a.values {
+					t := strings.ToLower(p.Prompt)
+					d := 4.
+					if strings.Contains(t, "rápid") {
+						d = 2
+					} else if strings.Contains(t, "lent") {
+						d = 6
+					}
+					l := "natural"
+					for k, v := range map[string]string{"frío": "cool", "cálid": "warm", "blanco y negro": "mono"} {
+						if strings.Contains(t, k) {
+							l = v
+							break
+						}
+					}
+					a.values[j] = []any{strings.TrimSpace(parts[j%len(parts)]), d, l}[i]
+				}
+			} else {
+				s, e := ask(ctx, m, fmt.Sprintf("Eres especialista en %s. Devuelve exclusivamente un array JSON de %d valores (sin objetos) en orden de escena. Proyecto: %s", tasks[i], p.Count, p.Prompt))
+				a.err = e
+				if e == nil {
+					start, end := strings.Index(s, "["), strings.LastIndex(s, "]")
+					if start < 0 || end <= start || json.Unmarshal([]byte(s[start:end+1]), &a.values) != nil || len(a.values) != p.Count {
+						a.err = errors.New("formato incorrecto")
+					}
+				}
+			}
+			ch <- a
+		}()
+	}
+	for range 3 {
+		a := <-ch
+		if a.err != nil {
+			http.Error(w, p.Agents[a.i].Provider+" · "+tasks[a.i]+": "+a.err.Error(), 502)
+			return
+		}
+		for j, v := range a.values {
+			switch a.i {
+			case 0:
+				s, ok := v.(string)
+				if !ok || strings.TrimSpace(s) == "" {
+					http.Error(w, "El agente de guion devolvió un título inválido", 502)
+					return
+				}
+				rr := []rune(s)
+				scenes[j].Title = string(rr[:min(40, len(rr))])
+			case 1:
+				d, ok := v.(float64)
+				if !ok || d < 1 || d > 15 || float64(int(d)) != d {
+					http.Error(w, "Duración de montaje inválida", 502)
+					return
+				}
+				scenes[j].Seconds = max(1, min(15, int(d)))
+			case 2:
+				s, _ := v.(string)
+				switch s {
+				case "warm", "cool", "mono", "natural":
+					scenes[j].Look = s
+				default:
+					http.Error(w, "Color inválido", 502)
+					return
+				}
+			}
+		}
+	}
+	json.NewEncoder(w).Encode(scenes)
+}
+func render(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 512<<20)
+	if r.ParseMultipartForm(8<<20) != nil {
+		http.Error(w, "Carga inválida o superior a 512 MB", 400)
+		return
+	}
+	defer r.MultipartForm.RemoveAll()
+	ext := r.FormValue("format")
+	codecs := map[string][]string{"mp4": {"-c:v", "libx264", "-preset", "veryfast", "-movflags", "+faststart", "-c:a", "aac"}, "webm": {"-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "6", "-c:a", "libopus"}, "mov": {"-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac"}}
+	codec, ok := codecs[ext]
+	if !ok {
+		http.Error(w, "Formato inválido", 400)
+		return
+	}
+	dir, e := os.MkdirTemp("", "longinos")
+	if e != nil {
+		http.Error(w, "Sin espacio", 500)
+		return
+	}
+	defer os.RemoveAll(dir)
+	src, _, e := r.FormFile("film")
+	if e != nil {
+		http.Error(w, "Falta el vídeo", 400)
+		return
+	}
+	defer src.Close()
+	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Minute)
+	defer cancel()
+	target := filepath.Join(dir, "film."+ext)
+	args := []string{"-loglevel", "error", "-protocol_whitelist", "pipe", "-i", "pipe:0", "-pix_fmt", "yuv420p", "-r", "30", "-threads", "4"}
+	executable, _ := os.Executable()
+	ffmpeg := filepath.Join(filepath.Dir(executable), "ffmpeg")
+	if _, err := os.Stat(ffmpeg); err != nil {
+		ffmpeg = "ffmpeg"
+	}
+	cmd := exec.CommandContext(ctx, ffmpeg, append(append(args, codec...), target)...)
+	cmd.Stdin = src
+	if cmd.Run() != nil {
+		http.Error(w, "No se pudo convertir. Comprueba FFmpeg y los códecs.", 500)
+		return
+	}
+	w.Header().Set("Content-Disposition", "attachment; filename=Longinos."+ext)
+	http.ServeFile(w, r, target)
+}
+
+func save(w http.ResponseWriter, r *http.Request) {
+	ext := r.URL.Query().Get("ext")
+	switch ext {
+	case "mov", "mp4", "webm", "longinos":
+	default:
+		http.Error(w, "Extensión inválida", 400)
+		return
+	}
+	home, e := os.UserHomeDir()
+	dir := filepath.Join(home, "Longinos")
+	if e != nil || os.MkdirAll(dir, 0700) != nil {
+		http.Error(w, "No se pudo crear la carpeta", 500)
+		return
+	}
+	f, e := os.CreateTemp(dir, "Longinos-*."+ext)
+	if e != nil {
+		http.Error(w, "Error al guardar", 500)
+		return
+	}
+	_, e = io.Copy(f, http.MaxBytesReader(w, r.Body, 1<<30))
+	if f.Close() != nil || e != nil {
+		os.Remove(f.Name())
+		http.Error(w, "Error de escritura", 500)
+		return
+	}
+	io.WriteString(w, f.Name())
+}
