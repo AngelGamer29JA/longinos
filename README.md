@@ -4,26 +4,48 @@ Editor de vídeo de escritorio en español con Wails v3, Go, Canvas y FFmpeg. Es
 
 [Catálogo público](https://longinos-catalog.angeljamer29ja.workers.dev) · [Código fuente](https://github.com/AngelGamer29JA/longinos)
 
+## Inicio y configuración
+
+Longinos abre **Proyectos** sin entrar en el editor. Desde aquí se puede explorar el ejemplo Horizontes, crear un montaje o recuperar un archivo. El botón de inicio permite volver al menú y después retomar la edición sin cerrarla.
+
+**Configuración** guarda en el dispositivo el tema (Carmesí por defecto, Azul, Blanco y negro, Claro o Carbón), la proporción y el número de escenas de los proyectos nuevos y el formato de exportación preferido. El historial almacena hasta seis copias locales de proyectos abiertos o guardados. Al desactivarlo, se eliminan esas copias. Los archivos originales permanecen en su ubicación. Los proyectos cuyo JSON supera 80 millones de caracteres aproximadamente quedan fuera del historial.
+
+En **Paquetes** se puede comprobar si FFmpeg está disponible y si hay un servidor local de Ollama en ejecución. **Licencias** muestra las condiciones de los componentes y de la compilación instalada de FFmpeg. Desde el editor, el menú **Archivo** también da acceso a estas páginas, a los atajos y a la información de la aplicación.
+
 ## Crear el primer vídeo
 
 1. Prueba el montaje de ejemplo o selecciona **Archivo → Nuevo proyecto** y el número de escenas.
 2. Importa tus medios y pulsa una miniatura para añadirla al final del montaje. Selecciona una escena para cambiar el título, color, duración o punto de inicio del vídeo. Los vídeos cortos se repiten para cubrir la duración.
 3. Escribe una idea y pulsa **Crear montaje**. En modo local se separan las frases del prompt. Prueba «Amanecer cálido. Un viaje rápido. Al otro lado del valle. Vuelta a casa».
 4. Arrastra las escenas para reordenarlas. Pulsa la regla para mover el cabezal y usa el menú contextual de un clip para dividirlo en segundos enteros o duplicarlo.
-5. Elige 16:9, 9:16 o 1:1 y pulsa **Exportar → Renderizar → Guardar vídeo**. Mantén visible la ventana mientras graba. El escritorio guarda en la carpeta Longinos de tu directorio personal. El modo web usa las descargas del navegador.
+5. Elige 16:9, 9:16 o 1:1 y pulsa **Exportar → Renderizar → Guardar archivo**. Mantén visible la ventana mientras graba. El escritorio guarda en la carpeta Longinos de tu directorio personal. El modo web usa las descargas del navegador.
 6. Guarda el proyecto editable en formato `.longinos`. Contiene los medios importados y el prompt. Las claves de los proveedores y del catálogo se excluyen.
 
 | Acción | Atajo |
 | --- | --- |
 | Reproducir o pausar | Espacio |
+| Configuración | Ctrl , |
+| Nuevo desde Inicio | Ctrl N |
 | Abrir o guardar | Ctrl O / Ctrl S |
 | Deshacer o rehacer | Ctrl Z / Ctrl Mayús Z |
 | Dividir o quitar escena | S / Supr |
 | Ajustar zoom | Flechas con el deslizador enfocado |
 
+## Exportación
+
+| Salida | Contenido | Ajustes |
+| --- | --- | --- |
+| MP4 o MOV | Vídeo H.264 y audio AAC opcional | 360p, 720p, 1080p o 2160p |
+| WebM | Vídeo VP9 y audio Opus opcional | 24, 25, 30, 50 o 60 fps, igual que MP4 y MOV |
+| GIF | Bucle sin sonido | 12 fps, lado corto de 360 píxeles |
+| PNG | Fotograma bajo el cabezal | Incluye título y tratamiento de color |
+| WAV | Audio de los clips de vídeo | PCM de 16 bits a 48 kHz |
+
+Elige entre todo el montaje, una escena o un intervalo en segundos. La calidad ligera, equilibrada o alta cambia la tasa de captura y la compresión. El tamaño indicado es una estimación previa a la conversión. En equipos lentos, la exportación a 4K o 60 fps puede repetir fotogramas. Si faltan fotogramas al final de la captura, se prolonga el último hasta dos segundos para completar el intervalo. El catálogo solo admite MP4, MOV y WebM.
+
 ## Compilación en Linux
 
-Se probó en Linux Mint con Go 1.26.10, GTK 4 y WebKitGTK 6. Instala FFmpeg con H.264, AAC, VP9 y Opus en el PATH o junto al ejecutable. La interfaz está integrada en el binario. No necesita un servidor de desarrollo de Node.
+En Linux, la aplicación prefiere X11 si está disponible para evitar un fallo observado con GTK 4.14 en Wayland. Respeta la variable de entorno GDK_BACKEND. Se probó en Linux Mint con Go 1.26.10, GTK 4 y WebKitGTK 6. Instala FFmpeg con H.264, AAC, VP9 y Opus en el PATH o junto al ejecutable. La interfaz está integrada en el binario. No necesita un servidor de desarrollo de Node.
 
 ```sh
 go mod download
