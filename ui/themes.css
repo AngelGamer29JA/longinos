@@ -1,0 +1,146 @@
+body[data-accent="mint"] {
+  --accent: #6ee4ca;
+}
+body[data-accent="violet"] {
+  --accent: #c2a0ff;
+}
+body[data-theme="light"] {
+  color-scheme: light;
+  --edge: #d3d5df;
+  --muted: #535969;
+  --surface: #f7f8fc;
+  background: var(--surface);
+  color: #242632;
+  --inkAccent: #9d3d0a;
+}
+body[data-theme="light"][data-accent="mint"] {
+  --inkAccent: #046651;
+}
+body[data-theme="light"][data-accent="violet"] {
+  --inkAccent: #6739ae;
+}
+body[data-theme="light"]
+  :is(
+    header,
+    main,
+    .library,
+    .inspector,
+    footer,
+    .tracks,
+    dialog,
+    .popup,
+    .browser .entries
+  ) {
+  background: #f8f9fc;
+  color: #222533;
+  border-color: var(--edge);
+}
+body[data-theme="light"]
+  :is(
+    button:not(:where(#home *, .hot, #play, .choice)),
+    input,
+    textarea,
+    select,
+    .choice,
+    kbd,
+    :where(#count),
+    :where(#media button),
+    :where(#agents button span)
+  ) {
+  color: #2b2f40;
+  border-color: var(--edge);
+}
+body[data-theme="light"]
+  :is(
+    input,
+    textarea,
+    .choice,
+    :where(#count),
+    kbd,
+    .stepper,
+    .steps button,
+    .row input,
+    .drop,
+    :where(#agents button span),
+    #share
+  ) {
+  background: #e9ebf2;
+}
+body[data-theme="light"] button:not(:where(#home *, .hot, #play, .choice)) {
+  background: transparent;
+}
+body[data-theme="light"]
+  button:not(:where(#home *, .hot, #play, .choice)):hover,
+body[data-theme="light"] button[aria-selected="true"] {
+  background: #e1e3ef;
+}
+body[data-theme="light"]
+  :is(
+    .popup button[aria-selected="true"],
+    strong svg,
+    .browser button[aria-pressed="true"],
+    dialog h2 i
+  ) {
+  color: var(--inkAccent);
+}
+body[data-theme="light"]
+  :is(p, small, label, #status, #total, #ruler, #flow, .tracks, .timeline i) {
+  color: var(--muted);
+}
+body[data-theme="light"] :is(#scroll, #ruler, #track) {
+  background-color: #eff0f5;
+}
+body[data-theme="light"] article {
+  background: #282a34;
+  color: #f3f4f9;
+}
+body[data-theme="light"]
+  article
+  nav
+  :is(small, button:not(.choice):not(#play)) {
+  color: #f3f4f9;
+}
+body[data-theme="light"] article nav button:not(.choice):not(#play):hover {
+  background: #404352;
+}
+body[data-theme="light"] #clips button {
+  background: #e0e2ea;
+}
+body[data-theme="light"] #clips button.sel {
+  border-color: var(--inkAccent);
+}
+body[data-theme="light"] .tip {
+  background: #242634;
+  color: #fff;
+}
+body[data-accent] .hot:hover,
+body[data-accent] #play:hover {
+  background: var(--accent);
+  filter: brightness(1.09);
+}
+body[data-theme="light"] #home .pref-options output {
+  color: var(--inkAccent);
+}
+body[data-theme="light"]
+  #home
+  .home-list
+  button:not(.prefs-switch):not(.pref-options button) {
+  background: var(--home-active);
+  border-color: transparent;
+  color: #343744;
+}
+body[data-theme="light"] #home .pref-options button[aria-pressed="true"] {
+  background: var(--home-card);
+  box-shadow: 0 1px 4px #0002;
+  color: var(--inkAccent);
+}
+body[data-theme="light"] #ratioControl {
+  background: #363842;
+  color: #fff;
+  border-color: #515463;
+}
+body[data-theme="light"] #home .home-tools button:not(.hot) {
+  background: var(--home-card);
+  border-color: var(--edge);
+  color: inherit;
+}
