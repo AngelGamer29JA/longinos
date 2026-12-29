@@ -88,15 +88,6 @@ function scenery(k) {
     g.fill();
   }
   g.globalAlpha = 1;
-  for (let i = 0; i < 12; i++) {
-    let x = rand() * 350 + 140,
-      y = rand() * 110 + 90;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.quadraticCurveTo(x + 6, y - 1, x + 10, y + 6);
-    g.quadraticCurveTo(x + 13, y - 2, x + 22, y - 4);
-    g.stroke();
-  }
   let pixels = g.getImageData(0, 0, 1280, 720);
   for (let i = 0; i < pixels.data.length; i += 4) {
     let z = rand() * 16 - 8;
@@ -156,7 +147,10 @@ function draw() {
     sh * scale,
   );
   ctx.restore();
-  if (c.Title) {
+  if (c.id < 4) {
+    flight(w, h, t, c.Seconds, c.id);
+    if (c.Title) filmTitle(c, w, h, t);
+  } else if (c.Title) {
     ctx.save();
     ctx.textAlign = "center";
     ctx.shadowColor = "#100d20a0";
@@ -447,6 +441,7 @@ async function download(blob, name) {
 $("save").onclick = async () => {
   const data = {
     id: projectID,
+    activity: runLog,
     name: $("name").value,
     brief: $("brief").value,
     ratio: $("ratio").value,
@@ -512,6 +507,7 @@ async function openProject(f, existingID) {
     projectID =
       existingID || (/^[a-f0-9-]{36}$/.test(data.id) ? data.id : makeID());
     clips = data.clips;
+    restoreActivity(data.activity);
     $("name").value = data.name;
     $("brief").value = data.brief;
     $("ratio").value = data.ratio;
@@ -618,6 +614,7 @@ $("send").onclick = () => {
 };
 
 function clearEdits() {
+  runLog = null;
   historyStack.length = future.length = 0;
   film = undefined;
   $("result").hidden = true;
