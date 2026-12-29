@@ -59,11 +59,31 @@ Para probar el mismo editor desde Edge, ejecuta `go run -tags web .` y abre [127
 
 ## Equipo de IA
 
+En **Configuración → Agentes de IA → Configurar** puedes usar sesiones de terminal, APIs y reglas locales en el mismo montaje. El modo inicial es Local. Cada función recuerda el proveedor y el modelo en este dispositivo. Las claves API se conservan en memoria hasta cerrar la aplicación.
+
+### Usar una sesión de terminal sin introducir una clave API
+
+1. Instala la CLI del proveedor que quieras usar e inicia sesión en la terminal con tu cuenta.
+2. Pulsa **Detectar**. Longinos busca los ejecutables en PATH y en directorios habituales como `~/.local/bin`. Si cambiaste PATH con la aplicación abierta, reiníciala. **Detectado** solo indica que se encontró el programa.
+3. Selecciona el proveedor en Guion, Montaje o Color. Deja el modelo vacío para emplear el predeterminado de la CLI. **Usar Guion para todos** copia su configuración a las tres funciones.
+4. Si quieres verificar el acceso antes de crear un montaje, pulsa **Comprobar**. Se envía una solicitud breve al proveedor, que puede consumir cuota. La prueba no incluye el proyecto.
+5. Pulsa **Crear montaje**. Una sesión por tarea puede consumir tres solicitudes simultáneas. Usa **Cancelar montaje** si necesitas detenerlo. El proveedor podría contabilizar solicitudes ya recibidas.
+
+| Opción | Programa | Inicio de sesión |
+| --- | --- | --- |
+| Codex · CLI | `codex` | `codex login` con ChatGPT |
+| Antigravity · agy | `agy` | `agy login` |
+| Claude Code · CLI | `claude` | `claude auth login` |
+
+Longinos entrega el texto por entrada estándar a procesos independientes, en carpetas temporales vacías. Utiliza Codex en modo efímero de solo lectura, [Antigravity en modo no interactivo](https://antigravity.google/docs/cli/headless/) con [permisos restringidos](https://antigravity.google/docs/permissions/) y [Claude Code](https://code.claude.com/docs/en/cli-reference) sin herramientas integradas. Las CLI administran sus propias sesiones y pueden conservar registros según su configuración. Longinos no lee sus credenciales ni cambia automáticamente a una API cuando fallan. La disponibilidad y los límites dependen de la cuenta de cada proveedor.
+
+### Usar otros proveedores
+
 Configura un proveedor y el identificador exacto del modelo por función. El programa coordina tres solicitudes concurrentes y aplica el resultado completo solo si todas las respuestas son válidas. No hay una llamada adicional a un coordinador de pago.
 
 - **Local** usa reglas deterministas. No requiere IA, red ni suscripción.
 - **Ollama** usa un modelo instalado por el usuario en 127.0.0.1, puerto 11434.
-- **OpenAI**, **Gemini**, **OpenRouter** y **Groq** usan Chat Completions. **Claude** usa Messages. **Codex** usa Responses con un modelo compatible de OpenAI. Estos adaptadores requieren claves API y pueden generar cargos. No usan la sesión de ChatGPT.
+- **OpenAI**, **Gemini**, **OpenRouter** y **Groq** usan Chat Completions. **Claude** usa Messages. **Codex · API** usa Responses con un modelo compatible de OpenAI. Estos adaptadores requieren claves API y pueden generar cargos. No usan la sesión de ChatGPT.
 - Los agentes reciben el prompt, su función y el número de escenas. No se envían los medios a los modelos. El montaje admite entre 1 y 24 escenas por solicitud.
 - **Google Flow** copia el prompt si el portapapeles lo permite y abre Flow. Descarga e importa el clip resultante manualmente.
 
