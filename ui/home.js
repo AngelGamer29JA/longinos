@@ -257,7 +257,7 @@
     btn(
       row(app, "Agentes de IA", "Elige modelos y proveedores por tarea."),
       "Configurar",
-      () => $("config").showModal(),
+      () => openAgents(),
       "network",
     );
     const toggle = btn(
