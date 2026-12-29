@@ -212,10 +212,9 @@ func render(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.MultipartForm.RemoveAll()
 	ext := r.FormValue("format")
-	codecs := map[string][]string{"mp4": {"-c:v", "libx264", "-preset", "veryfast", "-movflags", "+faststart", "-c:a", "aac"}, "webm": {"-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "6", "-c:a", "libopus"}, "mov": {"-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac"}}
-	codec, ok := codecs[ext]
-	if !ok {
-		http.Error(w, "Formato inválido", 400)
+	codec, err := encodeOptions(ext, r.FormValue("fps"), r.FormValue("quality"), r.FormValue("audio"))
+	if err != nil {
+		http.Error(w, err.Error(), 400)
 		return
 	}
 	dir, e := os.MkdirTemp("", "longinos")
@@ -233,7 +232,7 @@ func render(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Minute)
 	defer cancel()
 	target := filepath.Join(dir, "film."+ext)
-	args := []string{"-loglevel", "error", "-protocol_whitelist", "pipe", "-i", "pipe:0", "-pix_fmt", "yuv420p", "-r", "30", "-threads", "4"}
+	args := []string{"-loglevel", "error", "-protocol_whitelist", "pipe", "-i", "pipe:0"}
 	cmd := exec.CommandContext(ctx, ffmpegPath(), append(append(args, codec...), target)...)
 	cmd.Stdin = src
 	if cmd.Run() != nil {
@@ -247,7 +246,7 @@ func render(w http.ResponseWriter, r *http.Request) {
 func save(w http.ResponseWriter, r *http.Request) {
 	ext := r.URL.Query().Get("ext")
 	switch ext {
-	case "mov", "mp4", "webm", "longinos":
+	case "mov", "mp4", "webm", "longinos", "gif", "png", "wav":
 	default:
 		http.Error(w, "Extensión inválida", 400)
 		return
@@ -258,7 +257,7 @@ func save(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "No se pudo crear la carpeta", 500)
 		return
 	}
-	f, e := os.CreateTemp(dir, "Longinos-*."+ext)
+	f, e := os.CreateTemp(dir, safeName(r.URL.Query().Get("name"))+"-*."+ext)
 	if e != nil {
 		http.Error(w, "Error al guardar", 500)
 		return
