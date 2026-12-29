@@ -405,45 +405,6 @@ document.ondrop = (e) => {
     else imports(e.dataTransfer.files);
   }
 };
-const roles = ["Guion", "Montaje", "Color"];
-roles.forEach((name, i) => {
-  const b = button("agents", "", () => $("config").showModal());
-  const row = document.createElement("div");
-  row.className = "row";
-  row.innerHTML =
-    "<select>" +
-    [
-      "Local",
-      "Ollama",
-      "OpenAI",
-      "Codex",
-      "Claude",
-      "Gemini",
-      "OpenRouter",
-      "Groq",
-    ]
-      .map((n) => "<option>" + n + "</option>")
-      .join("") +
-    '</select><input placeholder="Modelo" aria-label="Modelo"><input type=password placeholder="Clave API" autocomplete="off">';
-  $("models").append(name, row);
-  const select = row.firstChild;
-  select.onchange = () => {
-    b.innerHTML =
-      icon(["type", "timer", "palette"][i]) +
-      name +
-      "<span>" +
-      select.value +
-      "</span>";
-    row.querySelectorAll("input")[0].disabled = select.value === "Local";
-    row.querySelectorAll("input")[1].disabled = ["Local", "Ollama"].includes(
-      select.value,
-    );
-    row.querySelectorAll("input")[1].value = "";
-    row.querySelectorAll("input")[0].value = "";
-  };
-  select.onchange();
-});
-$("settings").onclick = () => $("config").showModal();
 async function api(path, body, signal) {
   const res = await fetch("/" + path, {
     method: "POST",
@@ -454,39 +415,6 @@ async function api(path, body, signal) {
   if (!res.ok) throw Error(await res.text());
   return res;
 }
-$("plan").onclick = async () => {
-  const agents = [...$("models").querySelectorAll(".row")].map((row) => {
-    const [p, m, k] = row.querySelectorAll("select,input");
-    return { provider: p.value, model: m.value, key: k.value };
-  });
-  let before = JSON.stringify(clips);
-  $("plan").disabled = true;
-  $("status").textContent = "Guion, montaje y color en paralelo…";
-  try {
-    let a = await (
-      await api(
-        "agents",
-        JSON.stringify({
-          prompt: $("brief").value,
-          count: clips.length,
-          agents,
-        }),
-      )
-    ).json();
-    if (before !== JSON.stringify(clips)) {
-      throw Error("El montaje cambió. Vuelve a intentarlo.");
-    }
-    change(() => {
-      clips = clips.map((c, i) => ({ ...c, ...a[i] }));
-      return 0;
-    });
-    $("status").textContent = "Montaje aplicado · " + total() + " s";
-  } catch (e) {
-    $("status").textContent = e.message;
-  } finally {
-    $("plan").disabled = false;
-  }
-};
 $("flow").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("brief").value);
