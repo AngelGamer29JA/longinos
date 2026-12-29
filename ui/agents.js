@@ -210,6 +210,7 @@ $("plan").onclick = async () => {
   const before = JSON.stringify(clips),
     id = projectID,
     brief = $("brief").value;
+  const trace = watchRun(agents, brief);
   const control = (planController = new AbortController());
   const title = $("plan").innerHTML;
   $("plan").innerHTML = icon("x") + "Cancelar montaje";
@@ -217,11 +218,16 @@ $("plan").onclick = async () => {
   try {
     const response = await api(
       "agents",
-      JSON.stringify({ prompt: brief, count: clips.length, agents }),
+      JSON.stringify({
+        prompt: brief,
+        count: clips.length,
+        agents,
+        run: trace.id,
+      }),
       control.signal,
     );
-    const result = await response.json();
-    if (control.signal.aborted) return;
+    const { scenes: result, trace: snapshot } = await response.json();
+    control.signal.throwIfAborted();
     if (
       id !== projectID ||
       brief !== $("brief").value ||
@@ -233,10 +239,12 @@ $("plan").onclick = async () => {
       return 0;
     });
     $("status").textContent = "Montaje aplicado · " + total() + " s";
+    trace.finish(snapshot, result, "3 de 3 terminados · Montaje aplicado");
   } catch (e) {
     $("status").textContent = control.signal.aborted
       ? "Montaje cancelado."
       : e.message;
+    trace.finish(null, null, $("status").textContent);
   } finally {
     planController = null;
     $("plan").innerHTML = title;
