@@ -115,7 +115,10 @@ const studioPrefs = (() => {
     }
   }
   async function packages() {
-    const data = await (await api("packages", "")).json();
+    const [data, available] = await Promise.all([
+      api("packages", "").then((r) => r.json()),
+      listClients(),
+    ]);
     return [
       {
         name: "Wails",
@@ -145,6 +148,15 @@ const studioPrefs = (() => {
         description: "Conversión de vídeo y audio para la exportación.",
         license: "FFmpeg",
       },
+      ...Object.entries(commandProviders).map(([name, command]) => ({
+        name,
+        version: command,
+        status: available[name] ? "Detectado" : "No detectado",
+        description: available[name]
+          ? "Comprueba la sesión en Configuración → Agentes de IA."
+          : "Instala la CLI y ejecuta " + loginHelp[name] + ".",
+        license: null,
+      })),
       {
         name: "Ollama",
         version: data.Ollama || "—",
