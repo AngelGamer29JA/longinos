@@ -25,6 +25,8 @@ func editor() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/", http.FileServerFS(root))
 	mux.HandleFunc("POST /agents", plan)
+	mux.HandleFunc("POST /packages", packages)
+	mux.HandleFunc("POST /license/{id}", licenses)
 	mux.HandleFunc("POST /render", render)
 	mux.HandleFunc("POST /save", save)
 	mux.HandleFunc("POST /flow", openFlow)
@@ -232,12 +234,7 @@ func render(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	target := filepath.Join(dir, "film."+ext)
 	args := []string{"-loglevel", "error", "-protocol_whitelist", "pipe", "-i", "pipe:0", "-pix_fmt", "yuv420p", "-r", "30", "-threads", "4"}
-	executable, _ := os.Executable()
-	ffmpeg := filepath.Join(filepath.Dir(executable), "ffmpeg")
-	if _, err := os.Stat(ffmpeg); err != nil {
-		ffmpeg = "ffmpeg"
-	}
-	cmd := exec.CommandContext(ctx, ffmpeg, append(append(args, codec...), target)...)
+	cmd := exec.CommandContext(ctx, ffmpegPath(), append(append(args, codec...), target)...)
 	cmd.Stdin = src
 	if cmd.Run() != nil {
 		http.Error(w, "No se pudo convertir. Comprueba FFmpeg y los códecs.", 500)
