@@ -1,0 +1,153 @@
+#showActivity {
+  margin: 4px auto;
+  width: 100%;
+  color: var(--inkAccent);
+  font-size: 12px;
+  border: 0;
+  background: transparent;
+}
+#showActivity:hover {
+  background: var(--edge);
+}
+#activity {
+  width: min(970px, 95vw);
+  max-height: 93vh;
+  padding: 24px 26px;
+}
+#activity h2 small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#activity h2 button {
+  margin-left: 5px;
+}
+#tracePrompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 125px;
+  overflow: auto;
+  margin: 15px 0 9px;
+  padding: 11px 14px;
+  background: var(--surface);
+  border-radius: 7px;
+  font-size: 13px;
+  color: inherit;
+}
+#traceState {
+  font-size: 13px;
+  color: var(--inkAccent);
+  font-weight: 600;
+  margin: 12px 0;
+}
+#traceLanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.lane {
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 14px;
+  --tone: #b7a1ff;
+}
+.lane:nth-child(2) {
+  --tone: #4dd4b2;
+}
+.lane:nth-child(3) {
+  --tone: #ff7d90;
+}
+.lane-top,
+.trace-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lane-top b {
+  color: var(--tone);
+}
+.lane strong {
+  margin: 13px 0 3px;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+.lane-rail {
+  height: 6px;
+  background: var(--edge);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 14px 0 7px;
+}
+.lane-bar {
+  background: var(--tone);
+  height: 100%;
+  position: relative;
+  border-radius: 4px;
+}
+.lane-bar.live {
+  animation: pulse 1s infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+.lane-clock {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lane-answer,
+#traceDetail pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.6 monospace;
+  overflow: auto;
+}
+.lane-answer {
+  height: 66px;
+  margin: 10px 0;
+}
+.lane button {
+  font-size: 12px;
+  padding: 5px 8px;
+}
+.trace-group {
+  display: block;
+  margin: 14px 0 6px;
+  overflow-wrap: anywhere;
+}
+.trace-row {
+  display: grid;
+  grid-template-columns: 60px 1fr 50px 80px;
+  border-top: 1px solid var(--edge);
+  padding: 5px;
+  gap: 12px;
+}
+.trace-row b {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.trace-row span {
+  text-align: right;
+  font-size: 12px;
+}
+#traceDetail {
+  width: min(620px, 95vw);
+}
+#traceDetail h2 {
+  margin-bottom: 20px;
+}
+#traceDetail pre {
+  padding: 13px;
+  background: var(--surface);
+  border-radius: 8px;
+}
+[data-theme="light"] .lane-top b {
+  color: var(--inkAccent);
+}
+@media (max-width: 720px) {
+  #traceLanes {
+    grid-template-columns: 1fr;
+  }
+}
